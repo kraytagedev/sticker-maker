@@ -318,8 +318,6 @@ export const App: React.FC = () => {
     }
   };
 
-  const totalCount = stickers.reduce((acc, s) => acc + s.count, 0);
-
   return (
     <>
       <header className="studio-header">
@@ -334,22 +332,6 @@ export const App: React.FC = () => {
           </div>
 
           <div className="header-stats">
-            {stickers.length > 0 && (
-              <div className="stat-pill">
-                <span>
-                  <strong>{stickers.length}</strong> çeşit
-                </span>
-                <span>·</span>
-                <span>
-                  <strong>{totalCount}</strong> adet
-                </span>
-                <span>·</span>
-                <span>
-                  <strong>{layout.pages.length}</strong> sayfa
-                </span>
-              </div>
-            )}
-
             <button
               type="button"
               className="btn-secondary"
