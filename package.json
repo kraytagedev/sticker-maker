@@ -1,0 +1,29 @@
+{
+  "name": "smart-sticker",
+  "version": "1.0.0",
+  "description": "Şeffaf PNG stickerlarını **A4'e optimal şekilde dizip baskıya hazır PDF** indiren, tek dosyalık tarayıcı uygulaması. Sunucu yok — her şey tarayıcında çalışır.",
+  "main": "index.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "lucide-react": "^1.96.0",
+    "pdf-lib": "^1.17.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}
