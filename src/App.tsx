@@ -1,5 +1,15 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Download, FileImage, Moon, Sparkles, Sticker, Sun, Upload } from 'lucide-react';
+import {
+  Download,
+  FileImage,
+  FolderOpen,
+  Moon,
+  Save,
+  Sparkles,
+  Sticker,
+  Sun,
+  Upload,
+} from 'lucide-react';
 import type { BgRemovalConfig, OutlineConfig, PageSettings, StickerItem } from './types';
 import {
   generateSampleStickers,
@@ -10,6 +20,7 @@ import {
 import { bakeStickerOutline } from './engine/outline';
 import { computeLayout, getPageDimensionsMm } from './engine/layout';
 import { exportStickerPdf } from './engine/pdfExport';
+import { exportProjectFile, parseProjectFile } from './engine/projectFile';
 import { SettingsBar } from './components/SettingsBar';
 import { StickerCard } from './components/StickerCard';
 import { PreviewPane } from './components/PreviewPane';
@@ -68,6 +79,7 @@ export const App: React.FC = () => {
 
   const seqRef = useRef(1);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const projectInputRef = useRef<HTMLInputElement | null>(null);
 
   const createStickerItem = useCallback(
     (
@@ -100,10 +112,48 @@ export const App: React.FC = () => {
     []
   );
 
+  const handleImportProject = useCallback(
+    async (file: File) => {
+      setStatusError(null);
+      try {
+        const data = await parseProjectFile(file);
+        const restored: StickerItem[] = [];
+        for (const entry of data.stickers) {
+          const img = await loadImageFromDataUrl(entry.imageDataUrl);
+          restored.push(
+            createStickerItem(
+              entry.name,
+              img,
+              entry.imageDataUrl,
+              { ...DEFAULT_OUTLINE, ...entry.outline },
+              { ...DEFAULT_BG_REMOVAL, ...entry.bgRemoval },
+              entry.count,
+              entry.heightCm
+            )
+          );
+        }
+        setSettings((prev) => ({ ...prev, ...data.settings }));
+        setStickers(restored);
+      } catch (err) {
+        setStatusError(
+          err instanceof Error ? err.message : 'Proje dosyası (.stmk) yüklenemedi.'
+        );
+      }
+    },
+    [createStickerItem]
+  );
+
   const handleFiles = useCallback(
     async (fileList: FileList | null) => {
       if (!fileList) return;
-      const files = Array.from(fileList).filter((f) => f.type.startsWith('image/'));
+      const allFiles = Array.from(fileList);
+      const stmkFile = allFiles.find((f) => f.name.toLowerCase().endsWith('.stmk'));
+      if (stmkFile) {
+        await handleImportProject(stmkFile);
+        return;
+      }
+
+      const files = allFiles.filter((f) => f.type.startsWith('image/'));
       if (files.length === 0) return;
 
       setStatusError(null);
@@ -121,7 +171,7 @@ export const App: React.FC = () => {
         setStickers((prev) => [...prev, ...added]);
       }
     },
-    [createStickerItem]
+    [createStickerItem, handleImportProject]
   );
 
   const handleLoadSamples = useCallback(async () => {
@@ -227,7 +277,7 @@ export const App: React.FC = () => {
         return next;
       });
     },
-    [createStickerItem]
+    [createStickerItem, handleImportProject]
   );
 
   const removeSticker = useCallback((id: number) => {
@@ -299,6 +349,39 @@ export const App: React.FC = () => {
                 </span>
               </div>
             )}
+
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => projectInputRef.current?.click()}
+              title="Kaydedilmiş .stmk proje dosyasını aç"
+            >
+              <FolderOpen size={15} />
+              Aç (.stmk)
+            </button>
+
+            <button
+              type="button"
+              className="btn-secondary"
+              disabled={stickers.length === 0}
+              onClick={() => exportProjectFile(stickers, settings)}
+              title="Tüm stickerları ve ayarları .stmk dosyası olarak kaydet"
+            >
+              <Save size={15} />
+              Kaydet
+            </button>
+
+            <input
+              ref={projectInputRef}
+              type="file"
+              accept=".stmk,application/json"
+              hidden
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) void handleImportProject(file);
+                e.target.value = '';
+              }}
+            />
 
             <button
               type="button"
