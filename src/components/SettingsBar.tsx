@@ -36,7 +36,7 @@ export const SettingsBar: React.FC<SettingsBarProps> = ({ settings, onChange }) 
         </div>
 
         <div className="field">
-          <span className="field-label">Yönelim</span>
+          <span className="field-label">Yön</span>
           <div className="seg-group">
             {(['portrait', 'landscape'] as Orientation[]).map((ori) => (
               <button
